@@ -6,6 +6,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "../deps/stb/stb_image.h"
 #include "primitives/sprite.h"
+#include <inttypes.h>
 
 mz_sprite mz_load_sprite(const char* filepath)
 {
@@ -76,6 +77,65 @@ mz_sprite mz_create_sprite(uint32_t width, uint32_t height, mz_sprite_wrapping_m
 		._format = format,
 		._id = id
 	};
+}
+
+static inline void update_sprite(const mz_sprite* sprite, uint32_t x, uint32_t y, uint32_t width, uint32_t height, GLenum format, GLenum type, const void* data)
+{
+	MZ_TRACK_FUNCTION();
+	
+	// TODO: not sure if i should make these debug-only assertions...
+	if (sprite->width < width || sprite->height < height)
+	{
+		mz_log_status_formatted(LOG_STATUS_FATAL_ERROR, "Attempted to update a %" PRIu32 "x%" PRIu32 " region on a %" PRIu32 "x%" PRIu32 " sprite.", width, height, sprite->width, sprite->height);
+	}
+
+	if (x >= sprite->width || y >= sprite->height)
+	{
+		mz_log_status_formatted(LOG_STATUS_FATAL_ERROR, "Attempted to update a %" PRIu32 "x%" PRIu32 " sprite with out-of-bounds offset (%" PRIu32 ",%" PRIu32 ").", sprite->width, sprite->height, x, y);
+	}
+
+	if (x + width > sprite->width || y + height > sprite->height)
+	{
+		mz_log_status_formatted(LOG_STATUS_FATAL_ERROR, "Attempted to update a %" PRIu32 "x%" PRIu32 " region on a %" PRIu32 "x%" PRIu32 " sprite with offset (%" PRIu32 ",%" PRIu32 ") [out-of-bounds].", width, height, sprite->width, sprite->height, x, y);
+	}
+
+	glTextureSubImage2D(
+		sprite->_id,
+		0,
+		x,
+		y,
+		width,
+		height,
+		format,
+		type,
+		data
+	);
+}
+
+void mz_update_sprite_u8(const mz_sprite* sprite, uint32_t x, uint32_t y, uint32_t width, uint32_t height, const uint8_t* data)
+{
+	MZ_TRACK_FUNCTION();
+
+	// TODO: not sure if i should make these debug-only assertions...
+	if (sprite->_format != SPRITE_FORMAT_RGBA8)
+	{
+		mz_log_status(LOG_STATUS_FATAL_ERROR, "Attempted to update non-RGBA8 sprite with mz_update_sprite_u8, please use mz_update_sprite_f32.");
+	}
+
+	update_sprite(sprite, x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, data);
+}
+
+void mz_update_sprite_f32(const mz_sprite* sprite, uint32_t x, uint32_t y, uint32_t width, uint32_t height, const float* data)
+{
+	MZ_TRACK_FUNCTION();
+
+	// TODO: not sure if i should make these debug-only assertions...
+	if (sprite->_format != SPRITE_FORMAT_RGBA32F)
+	{
+		mz_log_status(LOG_STATUS_FATAL_ERROR, "Attempted to update non-RGBA32F sprite with mz_update_sprite_f32, please use mz_update_sprite_u8.");
+	}
+
+	update_sprite(sprite, x, y, width, height, GL_RGBA, GL_FLOAT, data);
 }
 
 size_t mz_read_sprite_pixels(mz_sprite* data, unsigned char* out, size_t out_len)

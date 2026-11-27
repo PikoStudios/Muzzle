@@ -64,6 +64,8 @@ typedef uint8_t mz_boolean;
 	#define MZ_LITERAL(x) x
 #endif
 
+// TODO: Really ought to rethink this whole track function system, as it effectively makes every Muzzle function not thread safe
+
 #ifdef MUZZLE_DEBUG_BUILD
 	extern char* __mz_debug_current_function_name;
 
@@ -86,13 +88,13 @@ typedef uint8_t mz_boolean;
 	// No effect without MUZZLE_DEBUG_BUILD defined
 	#define MZ_ASSERT_DETAILED(expression, error_msg)
 
-	// No effect without MUZZLE_DEDBUG_BUILD defined
+	// No effect without MUZZLE_DEBUG_BUILD defined
 	#define MZ_TRACK_FUNCTION()
 	
-	// No effect without MUZZLE_DEDBUG_BUILD defined
+	// No effect without MUZZLE_DEBUG_BUILD defined
 	#define MZ_TRACK_FUNCTION_STAGE(s)
 	
-	// No effect without MUZZLE_DEDBUG_BUILD defined
+	// No effect without MUZZLE_DEBUG_BUILD defined
 	#define MZ_GET_CURRENT_FUNCTION() "debug features disabled"
 #endif
 

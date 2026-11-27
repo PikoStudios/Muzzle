@@ -59,6 +59,8 @@ MZ_API void mz_bind_sprite_batch(mz_applet* applet, mz_sprite_batch* batch, uint
 
 MZ_API void mz_bind_sprite(mz_applet* applet, mz_sprite* data, uint8_t texture_unit);
 
+MZ_API void mz_update_sprite_u8(const mz_sprite* sprite, uint32_t x, uint32_t y, uint32_t width, uint32_t height, const uint8_t* data);
+MZ_API void mz_update_sprite_f32(const mz_sprite* sprite, uint32_t x, uint32_t y, uint32_t width, uint32_t height, const float* data);
 MZ_API size_t mz_read_sprite_pixels(mz_sprite* data, unsigned char* out, size_t out_len);
 
 // TODO: Add scale and rotation as parameters
