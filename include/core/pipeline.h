@@ -80,7 +80,7 @@ typedef struct mz_graphics_pipeline
 
 typedef struct mz_graphics_pipeline_descriptor
 {
-	mz_shader* shader; // shader gets copyed so this pointer does not need to be static lifetime
+	mz_shader* shader; // shader gets copied so this pointer does not need to be static lifetime
 	mz_sprite_format* color_attachment_formats;
 	size_t color_attachment_count;
 	uint16_t framebuffer_width;
@@ -92,6 +92,13 @@ typedef struct mz_graphics_pipeline_descriptor
 	mz_boolean create_depth_buffer; // TODO: Add a way to pass in a depth buffer texture from a different pipeline
 	mz_depth_buffer_type depth_buffer_type;
 } mz_graphics_pipeline_descriptor;
+
+typedef struct mz_compute_pipeline
+{
+    mz_sprite texture; // Non-owning copy
+    mz_compute_shader shader; // Non-owning copy
+    uint8_t texture_unit;
+} mz_compute_pipeline;
 
 MZ_API mz_vertex_buffer mz_create_vertex_buffer(mz_vertex_primitive_topology_type topology_type, const mz_vertex_attribute_descriptor* attributes, size_t attributes_count);
 MZ_API void mz_allocate_vertex_buffer(mz_vertex_buffer* buffer, const void* data, size_t size_in_bytes);
@@ -107,5 +114,7 @@ MZ_API void mz_clear_graphics_pipeline_depth_buffer(mz_graphics_pipeline* pipeli
 MZ_API mz_sprite mz_get_graphics_pipeline_color_attachment_texture(mz_graphics_pipeline* pipeline, uint8_t index);
 MZ_API mz_sprite mz_get_graphics_pipeline_depth_buffer_texture(mz_graphics_pipeline* pipeline);
 MZ_API void mz_unload_graphics_pipeline(mz_graphics_pipeline* pipeline);
+
+MZ_API void mz_dispatch_compute_pipeline(const mz_compute_pipeline* pipeline, uint32_t work_groups_x, uint32_t work_groups_y, uint32_t work_groups_z);
 
 #endif // MUZZLE_CORE_PIPELINE_H

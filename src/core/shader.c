@@ -193,6 +193,67 @@ void mz_unload_shader_pass(mz_shader_pass* pass)
 	pass->resolution_uniform_loc = -1;
 }
 
+mz_compute_shader mz_create_compute_shader(const char* source)
+{
+	MZ_TRACK_FUNCTION();
+
+	GLuint sid = glCreateShader(GL_COMPUTE_SHADER);
+
+	if (sid == 0)
+	{
+		mz_log_status(LOG_STATUS_FATAL_ERROR, "Could not create compute shader");
+	}
+
+	glShaderSource(sid, 1, &source, NULL);
+	glCompileShader(sid);
+	verify_compile_status("Compute shader failed to compile, more info:\n\t", sid);
+
+	GLuint pid = glCreateProgram();
+	glAttachShader(pid, sid);
+	glLinkProgram(pid);
+
+	GLint s = 0;
+	glGetProgramiv(pid, GL_LINK_STATUS, &s);
+
+	if (s != GL_TRUE)
+	{
+		GLsizei length = 0;
+		glGetProgramiv(pid, GL_INFO_LOG_LENGTH, &length);
+
+		GLchar log[length];
+		glGetProgramInfoLog(pid, length, NULL, log);
+
+		glDeleteShader(sid);
+		mz_log_status_formatted(LOG_STATUS_FATAL_ERROR, "Compute pipeline failed to link, more info:\n\t%s", log);
+	}
+
+	glDetachShader(pid, sid);
+	glDeleteShader(pid);
+
+	return (mz_compute_shader)
+	{
+		.pid = pid
+	};
+}
+
+mz_compute_shader mz_load_compute_shader(const char* filepath)
+{
+	MZ_TRACK_FUNCTION();
+
+	FILE* file;
+	char* src = internals_read_file(&file, filepath, "Could not read compute shader file", "Could not allocate memory for compute shader source string buffer");
+
+	mz_compute_shader id = mz_create_compute_shader(src);
+	MZ_FREE(src);
+	
+	return id;
+}
+
+void mz_unload_compute_shader(mz_compute_shader* shader)
+{
+	mz_unload_shader(shader);
+}
+
 mz_shader_pipeline mz_create_shader_pipeline(mz_shader_pipeline_descriptor* descriptor)
 {
 	MZ_TRACK_FUNCTION();
@@ -354,71 +415,6 @@ void mz_unload_shader_pipeline(mz_shader_pipeline* pipeline)
 	pipeline->shader.pid = 0;
 	pipeline->vao = 0;
 	pipeline->vbo = 0;
-}
-
-mz_compute_pipeline mz_create_compute_pipeline(const char* compute_shader, mz_boolean is_filepath, mz_sprite* texture, uint8_t texture_unit)
-{
-	MZ_TRACK_FUNCTION();
-
-	GLuint cid = glCreateShader(GL_COMPUTE_SHADER);
-
-	if (cid == 0)
-	{
-		mz_log_status(LOG_STATUS_FATAL_ERROR, "Could not create compute shader");
-	}
-
-	char* compute_source = (char*)(compute_shader);
-
-	if (is_filepath)
-	{
-		FILE* file;
-		compute_source = internals_read_file(&file, compute_shader, "Failed to open compute shader file", "Failed to allocate compute shader string buffer");
-	}
-
-	const char* compute = compute_source;
-
-	glShaderSource(cid, 1, &compute, NULL);
-	glCompileShader(cid);
-	verify_compile_status("Compute shader failed to compile, more info:\n\t", cid);
-
-	if (is_filepath)
-	{
-		MZ_FREE(compute_source);
-	}
-
-	GLuint pid = glCreateProgram();
-	glAttachShader(pid, cid);
-	glLinkProgram(pid);
-
-	GLint s = 0;
-	glGetProgramiv(pid, GL_LINK_STATUS, &s);
-
-	if (s != GL_TRUE)
-	{
-		GLsizei length = 0;
-		glGetProgramiv(pid, GL_INFO_LOG_LENGTH, &length);
-
-		GLchar log[length];
-		glGetProgramInfoLog(pid, length, NULL, log);
-
-		glDeleteShader(cid);
-		mz_log_status_formatted(LOG_STATUS_FATAL_ERROR, "Compute pipeline failed to link, more info:\n\t%s", log);
-	}
-
-	glDetachShader(pid, cid);
-	glDeleteShader(cid);
-
-	mz_sprite tex = (texture == NULL) ? (mz_sprite){0} : *texture;
-
-	return (mz_compute_pipeline)
-	{
-		.shader = (mz_shader)
-		{
-			.pid = pid
-		},
-		.texture = tex,
-		.texture_unit = texture_unit
-	};
 }
 
 void mz_dispatch_compute_pipeline(mz_compute_pipeline* pipeline, uint32_t work_groups_x, uint32_t work_groups_y, uint32_t work_groups_z)

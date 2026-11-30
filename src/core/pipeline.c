@@ -1,6 +1,7 @@
 #include "core/pipeline.h"
 #include "backend.h"
 #include "core/logging.h"
+#include "internals/file_helper.h"
 
 #define TYPE_SIZE_BYTE				sizeof(GLbyte)
 #define TYPE_SIZE_UNSIGNED_BYTE		sizeof(GLubyte)
@@ -326,3 +327,6 @@ void mz_unload_graphics_pipeline(mz_graphics_pipeline* pipeline)
 
 	pipeline->fbo = 0;
 }
+
+MZ_API void mz_dispatch_compute_pipeline(const mz_compute_pipeline* pipeline, uint32_t work_groups_x, uint32_t work_groups_y, uint32_t work_groups_z);
+MZ_API void mz_unload_compute_pipeline(mz_compute_pipeline* pipeline);

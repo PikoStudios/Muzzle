@@ -32,6 +32,8 @@ typedef struct mz_shader
     GLuint pid;
 } mz_shader;
 
+typedef mz_shader mz_compute_shader;
+
 typedef struct mz_shader_pass
 {
     mz_shader shader; /* shader is not owned, simply better to just copy such a small struct */
@@ -83,13 +85,6 @@ MZ_DEPRECATED("Consider using the mz_graphics_pipeline API instead") typedef str
     mz_shader_component_vertex_primitive_type primitive_type;
 } mz_shader_pipeline;
 
-typedef struct mz_compute_pipeline
-{
-    mz_shader shader;
-    mz_sprite texture; // Copied because it's a very small struct but should of be thought as a reference in the sense that the compute pipeline does not take ownership of the texture and texture memory must be managed by the caller
-    uint8_t texture_unit;
-} mz_compute_pipeline;
-
 typedef struct mz_shader_buffer
 {
     GLuint id;
@@ -106,13 +101,13 @@ MZ_API void mz_unload_shader_pass(mz_shader_pass* pass);
 MZ_API mz_direct_shader mz_create_direct_shader(mz_shader_target target, mz_shader shader);
 MZ_API void mz_unload_direct_shader(mz_direct_shader* pass);
 
+MZ_API mz_compute_shader mz_create_compute_shader(const char* source);
+MZ_API mz_compute_shader mz_load_compute_shader(const char* filepath);
+MZ_API void mz_unload_compute_shader(mz_compute_shader* shader);
+
 MZ_API MZ_DEPRECATED("Consider using the mz_graphics_pipeline API instead") mz_shader_pipeline mz_create_shader_pipeline(mz_shader_pipeline_descriptor* descriptor);
 MZ_API MZ_DEPRECATED("Consider using the mz_graphics_pipeline API instead") void mz_draw_shader_pipeline(mz_shader_pipeline* pipeline, float* vertices, size_t vertices_size, int start, int end);
 MZ_API MZ_DEPRECATED("Consider using the mz_graphics_pipeline API instead") void mz_unload_shader_pipeline(mz_shader_pipeline* pipeline);
-
-MZ_API mz_compute_pipeline mz_create_compute_pipeline(const char* compute_shader, mz_boolean is_filepath, mz_sprite* texture, uint8_t texture_unit);
-MZ_API void mz_dispatch_compute_pipeline(mz_compute_pipeline* pipeline, uint32_t work_groups_x, uint32_t work_groups_y, uint32_t work_groups_z);
-MZ_API void mz_unload_compute_pipeline(mz_compute_pipeline* pipeline);
 
 MZ_API void mz_use_shader_pass(mz_applet* applet, mz_shader_pass* shader_pass);
 MZ_API void mz_begin_direct_shader(mz_applet* applet, mz_direct_shader direct_shader);
