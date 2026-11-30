@@ -47,7 +47,6 @@ mz_sprite mz_load_sprite(const char* filepath)
 	};
 }
 
-
 mz_sprite mz_create_sprite(uint32_t width, uint32_t height, mz_sprite_wrapping_mode wrapping_mode, mz_sprite_filter_mode min_filter, mz_sprite_filter_mode mag_filter, mz_sprite_format format, void* data)
 {
 	MZ_TRACK_FUNCTION();
